@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Where Was the Scientist Born?</title>
+<meta name="claude:search" content="A multiple-choice geography quiz in English about the birth countries of ten famous scientists and inventors. Players pick a country, see if they are right with a short fact, and get a final score.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#eef1fb;--card:#fff;--ink:#17204a;--line:#c5cbe6;--pick:#6d3fd4;--ok:#137a4b;--no:#b3263e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#111633;--card:#1c234a;--ink:#eef0ff;--line:#3a4378;--pick:#b79bff;--ok:#5fdc9f;--no:#ff8b9c}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#111633;--card:#1c234a;--ink:#eef0ff;--line:#3a4378;--pick:#b79bff;--ok:#5fdc9f;--no:#ff8b9c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:24px 18px}
+#top{display:flex;justify-content:space-between;font-size:15px}
+h1{font:700 34px/1.15 Georgia,serif;margin:28px 0 8px}
+button{display:block;width:100%;margin:10px 0;padding:15px 16px;text-align:left;font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--pick);outline-offset:2px}
+button:disabled{cursor:default}
+button.ok{border-color:var(--ok);color:var(--ok);font-weight:700}
+button.no{border-color:var(--no);color:var(--no)}
+#next{background:var(--pick);border-color:var(--pick);color:var(--bg);text-align:center;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<div id="top"><span id="num"></span><span id="score"></span></div>
+<h1 id="q"></h1>
+<div id="opts"></div>
+<p id="fact" aria-live="polite"></p>
+<button id="next" hidden></button>
+</main>
+<script>
+// name, correct answer, 3 wrong answers, fact
+const data=[
+["Marie Curie","Poland",["France","Germany","Austria"],"Born in Warsaw, she did her famous research in France."],
+["Nikola Tesla","Croatia",["Serbia","Hungary","United States"],"He was born to a Serbian family in Smiljan, in today’s Croatia."],
+["Galileo Galilei","Italy",["Spain","Greece","Portugal"],"He was born in Pisa."],
+["Charles Darwin","United Kingdom",["United States","Australia","Ireland"],"He was born in Shrewsbury, England."],
+["Thomas Edison","United States",["Canada","United Kingdom","Netherlands"],"He was born in Milan, Ohio."],
+["Stephen Hawking","United Kingdom",["United States","New Zealand","Canada"],"He was born in Oxford."],
+["Louis Pasteur","France",["Belgium","Switzerland","Italy"],"He was born in Dole."],
+["Alexander Fleming","United Kingdom",["Ireland","Sweden","Norway"],"He was born in Scotland and discovered penicillin."],
+["C. V. Raman","India",["Sri Lanka","Bangladesh","Nepal"],"He won the 1930 Nobel Prize in Physics."],
+["Abdus Salam","Pakistan",["India","Iran","Egypt"],"He shared the 1979 Nobel Prize in Physics."]];
+const $=id=>document.getElementById(id);
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let list,i,score;
+function start(){list=mix([...data]);i=0;score=0;show()}
+function show(){
+const [name,right,wrong]=list[i];
+$("num").textContent=`Question ${i+1} of ${list.length}`;
+$("score").textContent=`Score: ${score}`;
+$("q").textContent=`Which country was ${name} born in?`;
+$("fact").textContent="";$("next").hidden=true;$("opts").innerHTML="";
+mix([right,...wrong]).forEach(c=>{const b=document.createElement("button");b.textContent=c;b.onclick=()=>pick(b,c);$("opts").append(b)});
+}
+function pick(btn,c){
+const [,right,,fact]=list[i];
+for(const b of $("opts").children){b.disabled=true;if(b.textContent===right){b.classList.add("ok");b.textContent+=" ✓"}}
+if(c===right)score++;else{btn.classList.add("no");btn.textContent+=" ✗"}
+$("score").textContent=`Score: ${score}`;
+$("fact").textContent=(c===right?"Correct! ":"Not quite. ")+fact;
+$("next").textContent=i<list.length-1?"Next question":"See my score";
+$("next").hidden=false;
+}
+$("next").onclick=()=>{
+if(++i<list.length)return show();
+if(i===list.length){$("num").textContent="";$("score").textContent="";$("opts").innerHTML="";$("fact").textContent="";
+$("q").textContent=`You scored ${score} out of ${list.length}`;$("next").textContent="Play again";return}
+start();
+};
+start();
+</script>
+</body>
+</html>
